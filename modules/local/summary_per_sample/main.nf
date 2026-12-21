@@ -19,7 +19,7 @@ process SUMMARY_PER_SAMPLE {
         tuple val("${task.process}"), val('r-base'), eval('R --version 2>&1 | head -1 | sed "s/^.*R version //; s/ .*//"'), emit: versions_r_base, topic: versions
 
         script:
-        prefix = task.ext.prefix ?: "${meta.id}"
+        def prefix = task.ext.prefix ?: "${meta.id}"
         def args = task.ext.args ?: ""
 
 

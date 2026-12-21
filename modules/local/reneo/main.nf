@@ -21,7 +21,7 @@ process RENEO {
         path "versions.yml"                                   , emit: versions
 
         script:
-        prefix = task.ext.prefix ?: "${meta.id}"
+        def prefix = task.ext.prefix ?: "${meta.id}"
         def args = task.ext.args ?: " -p  "
 
         """
