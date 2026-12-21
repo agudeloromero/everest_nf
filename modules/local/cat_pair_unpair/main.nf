@@ -23,7 +23,7 @@ process CAT_PAIR_UNPAIR {
 
         """
         cat ${paired[0]} ${unpaired[0]} > ${prefix}_trimm_cat_R1.fastq.gz
-        cat ${paired[0]} ${unpaired[1]} > ${prefix}_trimm_cat_R2.fastq.gz
+        cat ${paired[1]} ${unpaired[1]} > ${prefix}_trimm_cat_R2.fastq.gz
         """
 
 
