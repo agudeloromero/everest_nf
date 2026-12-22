@@ -14,3 +14,4 @@ _site
 .quarto
 .lineage/
 .pt/
+lint_report.txt
