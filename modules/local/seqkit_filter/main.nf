@@ -19,7 +19,7 @@ process SEQKIT_FILTER {
     task.ext.when == null || task.ext.when
 
     script:
-    def args   = task.ext.args   ?: "-m 5000 "
+    def args   = task.ext.args   ?: "-m 1000 "
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
