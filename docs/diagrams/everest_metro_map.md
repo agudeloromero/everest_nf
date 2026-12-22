@@ -60,14 +60,14 @@ flowchart LR
 
 ## Legend
 
-| Line | Phase |
-|------|-------|
-| 🔵 blue | Short-read preprocessing → assembly |
-| 🟢 green | Long-read preprocessing |
-| 🟠 orange | Pre-assembled contig input |
-| 🟣 purple | Contig cleaning & annotation |
-| 🔴 red | Taxonomy & summary |
-| ⚫ grey | Reporting (FastQC / MultiQC) |
+| Line      | Phase                               |
+| --------- | ----------------------------------- |
+| 🔵 blue   | Short-read preprocessing → assembly |
+| 🟢 green  | Long-read preprocessing             |
+| 🟠 orange | Pre-assembled contig input          |
+| 🟣 purple | Contig cleaning & annotation        |
+| 🔴 red    | Taxonomy & summary                  |
+| ⚫ grey   | Reporting (FastQC / MultiQC)        |
 
 - **Solid** edge = data flow; **dashed** = optional / dead-end siding or versions-QC feed.
 - **◍ interchanges** — where lines merge: **Contig Pool** (assembly + long-read + raw

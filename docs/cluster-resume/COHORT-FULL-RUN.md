@@ -5,16 +5,16 @@ Runs real, un-subsampled data through every input pathway in one run. Prepared 2
 
 ## Cohort (`assets/test_samplesheets/cohort_full.csv`)
 
-| Sample | Pathway | Source (acacia `pub-everest/data_test/`) |
-|---|---|---|
-| ERR3274620 | SR paired-end DNA | `SR_PE/DNA/pass/PRJEB32062` |
-| SRR5110531 | SR paired-end DNA | `SR_PE/DNA/pass/PRJNA316588` |
-| SRR8322173 | SR paired-end **RNA** | `SR_PE/RNA/pass/PRJNA493096` |
-| SRR1553676 | SR single-end DNA | `SR_SE/DNA/PRJNA258008` |
-| ERR2732537 | SR single-end **RNA** | `SR_SE/RNA/PRJEB28158` |
-| SRR15057753 | LR Nanopore | `LR_NP/PRJNA744354_S` |
-| ERR4661016 | LR **PacBio** | `LR_PB/PRJEB32062_S` |
-| AMR_CONTIG | contig-only, AMR positive control | already staged (`contigs/LAMBDA_AMR_contig.fasta`) |
+| Sample      | Pathway                           | Source (acacia `pub-everest/data_test/`)           |
+| ----------- | --------------------------------- | -------------------------------------------------- |
+| ERR3274620  | SR paired-end DNA                 | `SR_PE/DNA/pass/PRJEB32062`                        |
+| SRR5110531  | SR paired-end DNA                 | `SR_PE/DNA/pass/PRJNA316588`                       |
+| SRR8322173  | SR paired-end **RNA**             | `SR_PE/RNA/pass/PRJNA493096`                       |
+| SRR1553676  | SR single-end DNA                 | `SR_SE/DNA/PRJNA258008`                            |
+| ERR2732537  | SR single-end **RNA**             | `SR_SE/RNA/PRJEB28158`                             |
+| SRR15057753 | LR Nanopore                       | `LR_NP/PRJNA744354_S`                              |
+| ERR4661016  | LR **PacBio**                     | `LR_PB/PRJEB32062_S`                               |
+| AMR_CONTIG  | contig-only, AMR positive control | already staged (`contigs/LAMBDA_AMR_contig.fasta`) |
 
 Chosen to cover SR PE/SE x DNA/RNA, LR ONT/PacBio and contig-only. Swap samples in the CSV freely.
 

@@ -16,12 +16,10 @@
 
 ## Introduction
 
-
 **agudeloromero/everest_nf** is a bioinformatics best-practice analysis pipeline for pipEline for Viral assEmbly and chaRactEriSaTion.
 
 Dataset
 [![Zenodo Dataset](http://img.shields.io/badge/DOI-10.5281/zenodo.14279485-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.14279485)
-
 
 <!-- TODO nf-core:
    Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the

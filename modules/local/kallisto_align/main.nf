@@ -45,4 +45,3 @@ process KALLISTO_ALIGN {
         """
 
 }
-
