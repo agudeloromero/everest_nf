@@ -31,14 +31,24 @@ process BBMAP_DEDUPE {
                 "${prefix}_unmapped_dedup.fastq.gz"
                 : "${prefix}_unmapped_cat_dedup.fastq.gz"
 
+    def sort_pairs = meta.single_end ? "" : "interleaved=t"
+
     """
     dedupe.sh \\
         -Xmx${task.memory.toMega()}m \\
         ${args} \\
         ${input} \\
-        out=${output}  \\
+        out=dedup_unsorted.fastq.gz  \\
     2> ${prefix}.bbmap_dedupe.out
 
+    sortbyname.sh \\
+        -Xmx${task.memory.toMega()}m \\
+        name=f sequence=t ${sort_pairs} \\
+        in=dedup_unsorted.fastq.gz \\
+        out=${output} \\
+    2>> ${prefix}.bbmap_dedupe.out
+
+    rm dedup_unsorted.fastq.gz
     """
 
 
