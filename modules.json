@@ -57,6 +57,16 @@
                         "git_sha": "41dfa3f7c0ffabb96a6a813fe321c6d1cc5b6e46",
                         "installed_by": ["modules"]
                     },
+                    "genomad/download": {
+                        "branch": "master",
+                        "git_sha": "f980e72206cf944a45d50a5b484f695740ad6331",
+                        "installed_by": ["modules"]
+                    },
+                    "genomad/endtoend": {
+                        "branch": "master",
+                        "git_sha": "d1a5a967403f20f740c6bea3ce8e5079c8b74400",
+                        "installed_by": ["modules"]
+                    },
                     "kallisto/index": {
                         "branch": "master",
                         "git_sha": "0f8a77ff00e65eaeebc509b8156eaa983192474b",
