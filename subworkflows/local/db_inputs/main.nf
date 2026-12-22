@@ -22,8 +22,8 @@ def dbStaged(String db) {
 def dbMounted(String db) {
     if( !params.db_mounted_dir )
         return ''
-    final marker = 'db_dir/everest/'
-    final idx = db.indexOf(marker)
-    final rel = idx >= 0 ? db.substring(idx + marker.length()) : db.tokenize('/').last()
+    def marker = 'db_dir/everest/'
+    def idx = db.indexOf(marker)
+    def rel = idx >= 0 ? db.substring(idx + marker.length()) : db.tokenize('/').last()
     return "${params.db_mounted_dir.toString().replaceAll('/+$', '')}/${rel.replaceAll('/+$', '')}".toString()
 }

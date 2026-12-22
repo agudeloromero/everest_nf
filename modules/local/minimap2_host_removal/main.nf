@@ -26,9 +26,17 @@ process MINIMAP2_HOST_REMOVAL {
         def args_samtools_sort = task.ext.args_samtools_sort ?: " "
         def args_samtools_fastq = task.ext.args_samtools_fastq ?: " -NO "
 
+        // -0 catches reads samtools does not consider paired. minimap2 pairs reads by
+        // name, not by position, so trim-stage orphans appended to R1/R2 arrive here as
+        // single-end reads; without -0 they are written nowhere and lost silently.
         def output = meta.single_end ?
                     "-0 ${prefix}_unmapped_R1.fastq"
-                    : "-1 ${prefix}_unmapped_R1.fastq -2 ${prefix}_unmapped_R2.fastq -s ${prefix}_unmapped_singletons.fastq"
+                    : "-1 ${prefix}_unmapped_R1.fastq -2 ${prefix}_unmapped_R2.fastq -s ${prefix}_unmapped_singletons.fastq -0 ${prefix}_unmapped_unpaired.fastq"
+
+        def post = meta.single_end ? "" : """
+        cat ${prefix}_unmapped_unpaired.fastq >> ${prefix}_unmapped_singletons.fastq
+        rm ${prefix}_unmapped_unpaired.fastq
+        """
 
         """
         minimap2 $args_minimap2 -t ${task.cpus} $index ${fastqs} \\
@@ -37,6 +45,7 @@ process MINIMAP2_HOST_REMOVAL {
           | samtools fastq -@ ${task.cpus} $args_samtools_fastq - \\
           ${output} \\
           > ${prefix}.minimap2_host_removal.log
+        ${post}
         """
 
         stub:

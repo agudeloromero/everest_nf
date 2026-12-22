@@ -38,4 +38,3 @@ process BBMAP_REFORMAT {
         touch ${prefix}.bbmap_singletons.log
         """
 }
-

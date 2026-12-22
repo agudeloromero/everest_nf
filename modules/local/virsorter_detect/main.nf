@@ -27,7 +27,11 @@ process VIRSORTER_DETECT {
     def args   = task.ext.args   ?: "--keep-original-seq --include-groups dsDNAphage,NCLDV,RNA,ssDNA --min-length 5000 --min-score 0.5  all"
     def prefix = task.ext.prefix ?: "${meta.id}"
 
+    // VirSorter2 writes a config template under the user home directory; with --no-home,
+    // or a container user without a writable home, that fails. Point HOME at the task dir.
     """
+    export HOME=\$PWD
+
     virsorter run --use-conda-off  \\
         -j ${task.cpus} \\
         $args \\

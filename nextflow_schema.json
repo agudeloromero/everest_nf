@@ -10,10 +10,7 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
-            "required": [
-                "input",
-                "outdir"
-            ],
+            "required": ["input", "outdir"],
             "properties": {
                 "input": {
                     "type": "string",
@@ -113,14 +110,7 @@
                     "description": "Method used to save pipeline results to output directory.",
                     "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
                     "fa_icon": "fas fa-copy",
-                    "enum": [
-                        "symlink",
-                        "rellink",
-                        "link",
-                        "copy",
-                        "copyNoFollow",
-                        "move"
-                    ],
+                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
                     "hidden": true
                 },
                 "email_on_fail": {
@@ -190,10 +180,7 @@
                     "hidden": true
                 },
                 "help": {
-                    "type": [
-                        "boolean",
-                        "string"
-                    ],
+                    "type": ["boolean", "string"],
                     "description": "Display the help message."
                 },
                 "help_full": {
@@ -223,6 +210,11 @@
                 "virsorter_db": {
                     "type": "string",
                     "default": "None"
+                },
+                "run_virsorter": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Run VirSorter2 on the length-filtered contigs and pass its viral contigs to CheckV. Requires virsorter_db."
                 },
                 "db_mounted_dir": {
                     "type": "string",
@@ -353,19 +345,13 @@
                     "type": "string",
                     "default": "kallisto",
                     "description": "Aligner used to remove host transcriptome from short reads.",
-                    "enum": [
-                        "kallisto",
-                        "minimap2"
-                    ]
+                    "enum": ["kallisto", "minimap2"]
                 },
                 "longread_adaptertrimming_tool": {
                     "type": "string",
                     "default": "porechop",
                     "description": "Long-read adapter trimming tool.",
-                    "enum": [
-                        "porechop",
-                        "porechop_abi"
-                    ]
+                    "enum": ["porechop", "porechop_abi"]
                 },
                 "keep_lambda": {
                     "type": "boolean",

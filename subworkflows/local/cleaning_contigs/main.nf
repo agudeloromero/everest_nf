@@ -24,9 +24,6 @@ workflow CLEANING_CONTIGS_WF {
 
         SEQKIT_FILTER( repseq_fasta )
 
-        //VIRSORTER_DETECT( SEQKIT_FILTER.out.filtered_fasta, params.virsorter_db )
-
-
         // A sample whose contigs are all shorter than the SEQKIT_FILTER cut-off leaves an
         // empty FASTA; CheckV aborts on empty input ("input FASTA file is empty") and that
         // single task failure used to terminate the whole cohort. Drop such samples here.
@@ -37,8 +34,24 @@ workflow CLEANING_CONTIGS_WF {
                 return false
             }
 
+        // VirSorter2 detection. When enabled, CheckV runs on the viral contigs VirSorter2
+        // keeps instead of on every length-filtered contig (as EVEREST_meta does).
+        if (params.run_virsorter) {
+            VIRSORTER_DETECT( filtered_contigs_ch, params.virsorter_db )
+
+            ch_checkv_input = VIRSORTER_DETECT.out.combined
+                .filter { meta, fasta ->
+                    if (fasta.size() > 0) return true
+                    log.warn "[everest] ${meta.id}: VirSorter2 kept no sequences; skipping CheckV and downstream contig steps"
+                    return false
+                }
+        }
+        else {
+            ch_checkv_input = filtered_contigs_ch
+        }
+
         //NOTE: The output of nanopore analysis should be the the input for CHECKV
-        CHECKV_VIRAL_SEQ( filtered_contigs_ch, dbStaged(params.checkv_db), dbMounted(params.checkv_db) )
+        CHECKV_VIRAL_SEQ( ch_checkv_input, dbStaged(params.checkv_db), dbMounted(params.checkv_db) )
 
         // CheckV can also run cleanly yet keep no sequences; BBMap (empty reference),
         // Bacphlip and the taxonomy steps would then fail on an empty FASTA.
