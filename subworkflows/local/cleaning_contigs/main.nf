@@ -4,6 +4,7 @@ include { dbStaged; dbMounted   } from "../db_inputs"
 include { SEQKIT_FILTER          } from "../../../modules/local/seqkit_filter/main"
 include { PHAROKKA               } from "../../../modules/local/pharokka/main"
 include { VIRSORTER_DETECT       } from "../../../modules/local/virsorter_detect/main"
+include { GENOMAD_ENDTOEND      } from "../../../modules/nf-core/genomad/endtoend/main"
 include { CHECKV_VIRAL_SEQ       } from "../../../modules/local/checkv_viral_seq/main"
 include { BACPHLIP_LIFE_STYLE    } from "../../../modules/local/bacphlip_life_style/main"
 include { BBMAP_MAPPING_CONTIGS  } from "../../../modules/local/bbmap_mapping_contigs/main"
@@ -48,6 +49,17 @@ workflow CLEANING_CONTIGS_WF {
         }
         else {
             ch_checkv_input = filtered_contigs_ch
+        }
+
+        // geNomad runs alongside VirSorter2 on the same length-filtered contigs.
+        // First pass: output published for comparison, not merged into the CheckV
+        // input -- both tools rewrite contig names, so a union needs a renaming
+        // scheme first (VirSorter2 ||full, geNomad |provirus_x_y).
+        if (params.run_genomad) {
+            GENOMAD_ENDTOEND(
+                filtered_contigs_ch,
+                [ [ id: 'genomad_db' ], file(params.genomad_db, checkIfExists: true) ]
+            )
         }
 
         //NOTE: The output of nanopore analysis should be the the input for CHECKV
