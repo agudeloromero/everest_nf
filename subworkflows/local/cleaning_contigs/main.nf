@@ -3,6 +3,7 @@ include { ABRICATE_SUMMARY       } from '../../../modules/nf-core/abricate/summa
 include { dbStaged; dbMounted   } from "../db_inputs"
 include { SEQKIT_FILTER          } from "../../../modules/local/seqkit_filter/main"
 include { RENAME_CONTIGS         } from "../../../modules/local/rename_contigs/main"
+include { MERGE_DETECTIONS       } from "../../../modules/local/merge_detections/main"
 include { PHAROKKA               } from "../../../modules/local/pharokka/main"
 include { VIRSORTER_DETECT       } from "../../../modules/local/virsorter_detect/main"
 include { GENOMAD_ENDTOEND      } from "../../../modules/nf-core/genomad/endtoend/main"
@@ -69,6 +70,29 @@ workflow CLEANING_CONTIGS_WF {
             )
         }
 
+        // Union of the detectors, published for inspection. CheckV still reads
+        // VirSorter2's output; it is rewired only once this table is verified.
+        ch_merge = renamed_contigs_ch.join( RENAME_CONTIGS.out.contig_map )
+
+        if (params.run_virsorter) {
+            ch_merge = ch_merge.join( VIRSORTER_DETECT.out.score )
+        }
+        else {
+            ch_merge = ch_merge.map { it + [ [] ] }
+        }
+
+        if (params.run_genomad) {
+            ch_merge = ch_merge
+                .join( GENOMAD_ENDTOEND.out.virus_summary )
+                .join( GENOMAD_ENDTOEND.out.provirus )
+                .join( GENOMAD_ENDTOEND.out.plasmid_summary )
+        }
+        else {
+            ch_merge = ch_merge.map { it + [ [], [], [] ] }
+        }
+
+        MERGE_DETECTIONS( ch_merge )
+
         //NOTE: The output of nanopore analysis should be the the input for CHECKV
         CHECKV_VIRAL_SEQ( ch_checkv_input, dbStaged(params.checkv_db), dbMounted(params.checkv_db) )
 
@@ -112,6 +136,7 @@ workflow CLEANING_CONTIGS_WF {
     emit:
         fasta = checkv_contigs_ch
         contig_map = RENAME_CONTIGS.out.contig_map
+        detections = MERGE_DETECTIONS.out.table
         bbmap_rpkm = BBMAP_MAPPING_CONTIGS.out.rpkm
         bbmap_covstats = BBMAP_MAPPING_CONTIGS.out.covstats
         multiqc_files = ch_multiqc_files
