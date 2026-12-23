@@ -2,6 +2,7 @@ include { ABRICATE_RUN           } from "../../../modules/nf-core/abricate/run/m
 include { ABRICATE_SUMMARY       } from '../../../modules/nf-core/abricate/summary/main'
 include { dbStaged; dbMounted   } from "../db_inputs"
 include { SEQKIT_FILTER          } from "../../../modules/local/seqkit_filter/main"
+include { RENAME_CONTIGS         } from "../../../modules/local/rename_contigs/main"
 include { PHAROKKA               } from "../../../modules/local/pharokka/main"
 include { VIRSORTER_DETECT       } from "../../../modules/local/virsorter_detect/main"
 include { GENOMAD_ENDTOEND      } from "../../../modules/nf-core/genomad/endtoend/main"
@@ -35,10 +36,15 @@ workflow CLEANING_CONTIGS_WF {
                 return false
             }
 
+        // Canonical IDs before detection, so VirSorter2 and geNomad both emit their
+        // suffixes on the same names and the union becomes a one-column join.
+        RENAME_CONTIGS( filtered_contigs_ch )
+        renamed_contigs_ch = RENAME_CONTIGS.out.renamed_fasta
+
         // VirSorter2 detection. When enabled, CheckV runs on the viral contigs VirSorter2
         // keeps instead of on every length-filtered contig (as EVEREST_meta does).
         if (params.run_virsorter) {
-            VIRSORTER_DETECT( filtered_contigs_ch, params.virsorter_db )
+            VIRSORTER_DETECT( renamed_contigs_ch, params.virsorter_db )
 
             ch_checkv_input = VIRSORTER_DETECT.out.combined
                 .filter { meta, fasta ->
@@ -48,16 +54,17 @@ workflow CLEANING_CONTIGS_WF {
                 }
         }
         else {
-            ch_checkv_input = filtered_contigs_ch
+            ch_checkv_input = renamed_contigs_ch
         }
 
-        // geNomad runs alongside VirSorter2 on the same length-filtered contigs.
-        // First pass: output published for comparison, not merged into the CheckV
-        // input -- both tools rewrite contig names, so a union needs a renaming
-        // scheme first (VirSorter2 ||full, geNomad |provirus_x_y).
+        // geNomad runs alongside VirSorter2 on the same renamed contigs. Both emit
+        // their suffixes on those canonical IDs (VirSorter2 ||full, geNomad
+        // |provirus_x_y), so the union is a one-column join once the merge step
+        // exists. Output is still published for comparison, not yet merged into
+        // the CheckV input.
         if (params.run_genomad) {
             GENOMAD_ENDTOEND(
-                filtered_contigs_ch,
+                renamed_contigs_ch,
                 [ [ id: 'genomad_db' ], file(params.genomad_db, checkIfExists: true) ]
             )
         }
@@ -104,6 +111,7 @@ workflow CLEANING_CONTIGS_WF {
 
     emit:
         fasta = checkv_contigs_ch
+        contig_map = RENAME_CONTIGS.out.contig_map
         bbmap_rpkm = BBMAP_MAPPING_CONTIGS.out.rpkm
         bbmap_covstats = BBMAP_MAPPING_CONTIGS.out.covstats
         multiqc_files = ch_multiqc_files
