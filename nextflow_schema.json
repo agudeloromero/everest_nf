@@ -403,6 +403,11 @@
                     "format": "directory-path",
                     "description": "Path to the geNomad database directory (genomad_db).",
                     "fa_icon": "fas fa-folder-open"
+                },
+                "contig_prefix": {
+                    "type": "string",
+                    "description": "Dataset or study prefix for renamed contig IDs, e.g. a cohort code or BioProject accession. Leave unset to omit the prefix.",
+                    "fa_icon": "fas fa-tag"
                 }
             }
         }
