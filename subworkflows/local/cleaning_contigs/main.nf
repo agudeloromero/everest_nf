@@ -46,16 +46,6 @@ workflow CLEANING_CONTIGS_WF {
         // keeps instead of on every length-filtered contig (as EVEREST_meta does).
         if (params.run_virsorter) {
             VIRSORTER_DETECT( renamed_contigs_ch, params.virsorter_db )
-
-            ch_checkv_input = VIRSORTER_DETECT.out.combined
-                .filter { meta, fasta ->
-                    if (fasta.size() > 0) return true
-                    log.warn "[everest] ${meta.id}: VirSorter2 kept no sequences; skipping CheckV and downstream contig steps"
-                    return false
-                }
-        }
-        else {
-            ch_checkv_input = renamed_contigs_ch
         }
 
         // geNomad runs alongside VirSorter2 on the same renamed contigs. Both emit
@@ -92,6 +82,15 @@ workflow CLEANING_CONTIGS_WF {
         }
 
         MERGE_DETECTIONS( ch_merge )
+
+        // CheckV reads the union of both detectors and performs the single
+        // authoritative trim, proviruses included.
+        ch_checkv_input = MERGE_DETECTIONS.out.union_fasta
+            .filter { meta, fasta ->
+                if (fasta.size() > 0) return true
+                log.warn "[everest] ${meta.id}: no contigs called viral by any detector; skipping CheckV and downstream contig steps"
+                return false
+            }
 
         //NOTE: The output of nanopore analysis should be the the input for CHECKV
         CHECKV_VIRAL_SEQ( ch_checkv_input, dbStaged(params.checkv_db), dbMounted(params.checkv_db) )
