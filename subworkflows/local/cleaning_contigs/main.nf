@@ -97,7 +97,7 @@ workflow CLEANING_CONTIGS_WF {
 
         // CheckV can also run cleanly yet keep no sequences; BBMap (empty reference),
         // Bacphlip and the taxonomy steps would then fail on an empty FASTA.
-        checkv_contigs_ch = CHECKV_VIRAL_SEQ.out.renamed_fasta
+        checkv_contigs_ch = CHECKV_VIRAL_SEQ.out.viral_contigs
             .filter { meta, fasta ->
                 if (fasta.size() > 0) return true
                 log.warn "[everest] ${meta.id}: CheckV kept no sequences; skipping downstream contig steps"
@@ -136,6 +136,7 @@ workflow CLEANING_CONTIGS_WF {
         fasta = checkv_contigs_ch
         contig_map = RENAME_CONTIGS.out.contig_map
         detections = MERGE_DETECTIONS.out.table
+        checkv_quality = CHECKV_VIRAL_SEQ.out.quality_summary
         bbmap_rpkm = BBMAP_MAPPING_CONTIGS.out.rpkm
         bbmap_covstats = BBMAP_MAPPING_CONTIGS.out.covstats
         multiqc_files = ch_multiqc_files
