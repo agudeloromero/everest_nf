@@ -3,6 +3,7 @@ include { ABRICATE_SUMMARY       } from '../../../modules/nf-core/abricate/summa
 include { dbStaged; dbMounted   } from "../db_inputs"
 include { SEQKIT_FILTER          } from "../../../modules/local/seqkit_filter/main"
 include { RENAME_CONTIGS         } from "../../../modules/local/rename_contigs/main"
+include { MERGE_DETECTIONS       } from "../../../modules/local/merge_detections/main"
 include { PHAROKKA               } from "../../../modules/local/pharokka/main"
 include { VIRSORTER_DETECT       } from "../../../modules/local/virsorter_detect/main"
 include { GENOMAD_ENDTOEND      } from "../../../modules/nf-core/genomad/endtoend/main"
@@ -45,16 +46,6 @@ workflow CLEANING_CONTIGS_WF {
         // keeps instead of on every length-filtered contig (as EVEREST_meta does).
         if (params.run_virsorter) {
             VIRSORTER_DETECT( renamed_contigs_ch, params.virsorter_db )
-
-            ch_checkv_input = VIRSORTER_DETECT.out.combined
-                .filter { meta, fasta ->
-                    if (fasta.size() > 0) return true
-                    log.warn "[everest] ${meta.id}: VirSorter2 kept no sequences; skipping CheckV and downstream contig steps"
-                    return false
-                }
-        }
-        else {
-            ch_checkv_input = renamed_contigs_ch
         }
 
         // geNomad runs alongside VirSorter2 on the same renamed contigs. Both emit
@@ -68,6 +59,38 @@ workflow CLEANING_CONTIGS_WF {
                 [ [ id: 'genomad_db' ], file(params.genomad_db, checkIfExists: true) ]
             )
         }
+
+        // Union of the detectors, published for inspection. CheckV still reads
+        // VirSorter2's output; it is rewired only once this table is verified.
+        ch_merge = renamed_contigs_ch.join( RENAME_CONTIGS.out.contig_map )
+
+        if (params.run_virsorter) {
+            ch_merge = ch_merge.join( VIRSORTER_DETECT.out.score )
+        }
+        else {
+            ch_merge = ch_merge.map { it + [ [] ] }
+        }
+
+        if (params.run_genomad) {
+            ch_merge = ch_merge
+                .join( GENOMAD_ENDTOEND.out.virus_summary )
+                .join( GENOMAD_ENDTOEND.out.provirus )
+                .join( GENOMAD_ENDTOEND.out.plasmid_summary )
+        }
+        else {
+            ch_merge = ch_merge.map { it + [ [], [], [] ] }
+        }
+
+        MERGE_DETECTIONS( ch_merge )
+
+        // CheckV reads the union of both detectors and performs the single
+        // authoritative trim, proviruses included.
+        ch_checkv_input = MERGE_DETECTIONS.out.union_fasta
+            .filter { meta, fasta ->
+                if (fasta.size() > 0) return true
+                log.warn "[everest] ${meta.id}: no contigs called viral by any detector; skipping CheckV and downstream contig steps"
+                return false
+            }
 
         //NOTE: The output of nanopore analysis should be the the input for CHECKV
         CHECKV_VIRAL_SEQ( ch_checkv_input, dbStaged(params.checkv_db), dbMounted(params.checkv_db) )
@@ -112,6 +135,7 @@ workflow CLEANING_CONTIGS_WF {
     emit:
         fasta = checkv_contigs_ch
         contig_map = RENAME_CONTIGS.out.contig_map
+        detections = MERGE_DETECTIONS.out.table
         bbmap_rpkm = BBMAP_MAPPING_CONTIGS.out.rpkm
         bbmap_covstats = BBMAP_MAPPING_CONTIGS.out.covstats
         multiqc_files = ch_multiqc_files
