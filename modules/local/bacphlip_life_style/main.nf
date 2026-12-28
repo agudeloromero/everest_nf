@@ -10,10 +10,10 @@ process BACPHLIP_LIFE_STYLE {
 
 
     input:
-    tuple val(meta), path(renamed_fasta)
+    tuple val(meta), path(viral_fasta)
 
     output:
-    tuple val(meta), path("viruses_renamed.fasta.bacphlip")                   , emit: fasta_bacphlip
+    tuple val(meta), path("*.bacphlip")                   , emit: fasta_bacphlip
     tuple val("${task.process}"), val('bacphlip'), eval('echo 0.9.6'), emit: versions_bacphlip, topic: versions
 
     script:
@@ -23,13 +23,14 @@ process BACPHLIP_LIFE_STYLE {
 
 
     """
+    n_seqs=\$(grep '^>' ${viral_fasta} | wc -l)
+    echo "Input ${viral_fasta} contains \${n_seqs} sequence(s)"
 
-    if [ "\$(cat viruses_renamed.fasta  | grep '>' | wc -l )" -lt 2 ];
-        then echo "NOT multifasta" && bacphlip -i ${renamed_fasta} ${args} ;
-        else echo "YES multifasta" && bacphlip -i ${renamed_fasta} ${args} --multi_fasta ;
+    if [ "\${n_seqs}" -lt 2 ]; then
+        echo "NOT multifasta" && bacphlip -i ${viral_fasta} ${args}
+    else
+        echo "YES multifasta" && bacphlip -i ${viral_fasta} ${args} --multi_fasta
     fi
-
-
     """
 
 
@@ -37,7 +38,7 @@ process BACPHLIP_LIFE_STYLE {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    touch viruses_renamed.fasta.bacphlip
+    touch ${viral_fasta}.bacphlip
 
     """
 
