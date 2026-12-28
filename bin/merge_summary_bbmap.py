@@ -9,10 +9,13 @@ import argparse
 parser = argparse.ArgumentParser(description="Merge bbmap_stats with nt and aa summary files by shared base name.")
 parser.add_argument("path1", help="Path to folder containing *_bbmap_stats.txt files")
 parser.add_argument("path2", help="Path to folder containing *_summary_nt.txt and *_summary_aa.txt files")
+parser.add_argument("path3", nargs="?", default=None,
+                    help="Optional path to folder containing *_detections.tsv files")
 args = parser.parse_args()
 
 path1 = args.path1
 path2 = args.path2
+path3 = args.path3
 
 # Minimal column set so an all-empty (no-taxonomy) sample still yields a file
 # downstream (update_taxonomic_rank_manual.py) can parse.
@@ -32,8 +35,20 @@ bbmap_dict = {os.path.basename(f).replace("_bbmap_stats.txt", ""): f for f in bb
 nt_dict = {os.path.basename(f).replace("_summary_nt.txt", ""): f for f in nt_files}
 aa_dict = {os.path.basename(f).replace("_summary_aa.txt", ""): f for f in aa_files}
 
+# Detector provenance is optional: when path3 is absent the output is unchanged.
+if path3:
+    det_files = glob.glob(os.path.join(path3, "*_detections.tsv"))
+    det_dict = {os.path.basename(f).replace("_detections.tsv", ""): f for f in det_files}
+else:
+    det_dict = None
+
 
 BBMAP_COLS = ['Name', 'Length', 'Bases', 'Coverage', 'Reads', 'RPKM', 'GC']
+
+# Carried from MERGE_DETECTIONS. Blank for a contig no detector reported, and blank
+# throughout for a sample with no detections file, so the schema does not vary with
+# which detectors were configured.
+DET_COLS = ['detected_by', 'tier']
 
 
 def read_bbmap(base, bbmap_dict):
@@ -42,6 +57,32 @@ def read_bbmap(base, bbmap_dict):
     if base in bbmap_dict:
         return pd.read_csv(bbmap_dict[base], sep='\t')
     return pd.DataFrame(columns=BBMAP_COLS)
+
+
+def read_detections(base, det_dict):
+    """Detector provenance for a sample, keyed on the canonical contig ID. Returns an
+    empty frame when the sample has no detections file or the file is unreadable, so a
+    missing detector never removes columns from the summary."""
+    if base in det_dict:
+        try:
+            return pd.read_csv(det_dict[base], sep='\t', usecols=['contig_id'] + DET_COLS)
+        except (pd.errors.EmptyDataError, ValueError) as e:
+            print(f"Warning: could not read detections for {base}: {e}")
+    return pd.DataFrame(columns=['contig_id'] + DET_COLS)
+
+
+def add_detections(merged, base, det_dict):
+    """Left-join detector provenance and move those columns next to lca_query, where a
+    reader looks first. Every summary row is kept whether or not a detector matched."""
+    df_det = read_detections(base, det_dict)
+    merged = pd.merge(merged, df_det, left_on='lca_query', right_on='contig_id', how='left')
+    merged = merged.drop(columns=['contig_id'])
+    cols = list(merged.columns)
+    if 'lca_query' in cols:
+        for col in reversed(DET_COLS):
+            cols.insert(cols.index('lca_query') + 1, cols.pop(cols.index(col)))
+        merged = merged[cols]
+    return merged
 
 
 def header_cols(path):
@@ -76,6 +117,8 @@ for base in set(nt_dict.keys()):
         df_bbmap = read_bbmap(base, bbmap_dict)
         df_nt = read_summary(nt_dict[base], aa_cols.get(base))
         merged_nt = pd.merge(df_nt, df_bbmap, left_on='lca_query', right_on='Name', how='left')
+        if det_dict is not None:
+            merged_nt = add_detections(merged_nt, base, det_dict)
         output_nt = os.path.join(path2, f"{base}_nt_summary_mmseqs2_stats.txt")
         merged_nt.to_csv(output_nt, sep='\t', index=False)
         print(f"Merged and saved NT: {output_nt} ({len(merged_nt)} rows)")
@@ -88,6 +131,8 @@ for base in set(aa_dict.keys()):
         df_bbmap = read_bbmap(base, bbmap_dict)
         df_aa = read_summary(aa_dict[base], nt_cols.get(base))
         merged_aa = pd.merge(df_aa, df_bbmap, left_on='lca_query', right_on='Name', how='left')
+        if det_dict is not None:
+            merged_aa = add_detections(merged_aa, base, det_dict)
         output_aa = os.path.join(path2, f"{base}_aa_summary_mmseqs2_stats.txt")
         merged_aa.to_csv(output_aa, sep='\t', index=False)
         print(f"Merged and saved AA: {output_aa} ({len(merged_aa)} rows)")
