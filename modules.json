@@ -57,6 +57,11 @@
                         "git_sha": "41dfa3f7c0ffabb96a6a813fe321c6d1cc5b6e46",
                         "installed_by": ["modules"]
                     },
+                    "flye": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "installed_by": ["modules"]
+                    },
                     "genomad/download": {
                         "branch": "master",
                         "git_sha": "f980e72206cf944a45d50a5b484f695740ad6331",
