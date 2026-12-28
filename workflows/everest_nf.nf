@@ -137,7 +137,8 @@ workflow EVEREST_NF {
         MERGE_SUMMARY_BBMAP(
             // contig-only runs have no coverage stats; still run so those samples reach the summary
             BBMAP_PROCESS.out.bbmap_stats.collect().ifEmpty([]),
-            merge_summary_input_ch
+            merge_summary_input_ch,
+            CLEANING_CONTIGS_WF.out.detections.map { entry -> entry[1] }.collect().ifEmpty([])
         )
 
         taxrank_input_ch = MERGE_SUMMARY_BBMAP.out.nt_stats

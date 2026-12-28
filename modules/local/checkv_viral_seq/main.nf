@@ -16,6 +16,12 @@ process CHECKV_VIRAL_SEQ {
     output:
     tuple val(meta), path("**/viruses.fna")                           , emit: fasta
     tuple val(meta), path("viruses_renamed.fasta")                    , emit: renamed_fasta
+    tuple val(meta), path("viral_contigs.fasta")                      , emit: viral_contigs
+    tuple val(meta), path("**/proviruses.fna")                        , emit: proviruses
+    tuple val(meta), path("**/quality_summary.tsv")                   , emit: quality_summary
+    tuple val(meta), path("**/completeness.tsv")                      , emit: completeness
+    tuple val(meta), path("**/contamination.tsv")                     , emit: contamination
+    tuple val(meta), path("**/complete_genomes.tsv")                  , emit: complete_genomes
     path("**/viruses*.fna")                                           , emit: fnas
     tuple val("${task.process}"), val('checkv'), eval('checkv -h 2>&1 | head -1 | sed "s/^CheckV v//; s/:.*//"'), emit: versions_checkv, topic: versions
 
@@ -39,6 +45,11 @@ process CHECKV_VIRAL_SEQ {
     sed 's/||.*//' ${prefix}/viruses.fna >  viruses_renamed.fasta
 
     cp viruses_renamed.fasta ${prefix}/viruses_renamed.fna
+
+    # Free viruses plus the trimmed provirus regions. CheckV is the single
+    # trimming authority, so this is the viral sequence set for everything
+    # downstream; proviruses were previously written and discarded.
+    cat ${prefix}/viruses.fna ${prefix}/proviruses.fna > viral_contigs.fasta
     """
 
     stub:
@@ -50,7 +61,13 @@ process CHECKV_VIRAL_SEQ {
 
 
     touch ${prefix}/viruses.fna
+    touch ${prefix}/proviruses.fna
+    touch ${prefix}/quality_summary.tsv
+    touch ${prefix}/completeness.tsv
+    touch ${prefix}/contamination.tsv
+    touch ${prefix}/complete_genomes.tsv
     touch viruses_renamed.fasta
+    touch viral_contigs.fasta
     touch ${prefix}_checkv_viral_seq.log
     """
 

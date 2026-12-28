@@ -12,6 +12,7 @@ process MERGE_SUMMARY_BBMAP {
     input:
     path(bbmap_stats_files)
     path(summary_files)
+    path(detections_files)
 
     output:
     path("summary/*_nt_summary_mmseqs2_stats.txt") , emit: nt_stats
@@ -20,7 +21,7 @@ process MERGE_SUMMARY_BBMAP {
 
     script:
     """
-    mkdir -p bbmap summary
+    mkdir -p bbmap summary detections
 
     shopt -s nullglob
     for file in *_bbmap_stats.txt; do
@@ -32,7 +33,13 @@ process MERGE_SUMMARY_BBMAP {
         fi
     done
 
-    merge_summary_bbmap.py bbmap summary
+    for file in *_detections.tsv; do
+        if [[ -e "\$file" ]]; then
+            mv "\$file" detections/
+        fi
+    done
+
+    merge_summary_bbmap.py bbmap summary detections
     """
 
     stub:
