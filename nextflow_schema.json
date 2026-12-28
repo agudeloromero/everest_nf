@@ -408,6 +408,20 @@
                     "type": "string",
                     "description": "Dataset or study prefix for renamed contig IDs, e.g. a cohort code or BioProject accession. Leave unset to omit the prefix.",
                     "fa_icon": "fas fa-tag"
+                },
+                "flye_mode": {
+                    "type": "string",
+                    "default": "--nano-hq",
+                    "enum": [
+                        "--nano-hq",
+                        "--nano-raw",
+                        "--nano-corr",
+                        "--pacbio-raw",
+                        "--pacbio-corr",
+                        "--pacbio-hifi"
+                    ],
+                    "description": "metaFlye read-type mode for long-read assembly. Use --nano-hq for R10.4 or Guppy 5+ basecalling, --nano-raw for older chemistry.",
+                    "fa_icon": "fas fa-dna"
                 }
             }
         }

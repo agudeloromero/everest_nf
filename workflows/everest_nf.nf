@@ -24,7 +24,7 @@ include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pi
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_everest_nf_pipeline'
 include { FASTQC                 } from '../modules/nf-core/fastqc/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
-include { NANOQ                  } from '../modules/nf-core/nanoq/main'
+include { DENOVO_LONGREAD_WF     } from '../subworkflows/local/denovo_longread'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -95,19 +95,18 @@ workflow EVEREST_NF {
 
         DENOVO_WF.out.repseq_fasta.dump(tag:'DENOVO_WF.out.repseq_fasta')
 
-        // Long-read branch: treat host-removed long reads as candidate viral "contigs"
-        // (reads-as-contigs — long nanopore/pacbio reads can be near-complete viral genomes).
-        // NANOQ converts the host-removed fastq.gz to fasta so they join the contig stream
-        // and flow through CLEANING_CONTIGS (SeqKit -> CheckV) and TAXONOMY identically to
-        // short-read assemblies. No long-read assembler is used.
-        NANOQ( HOSTREMOVAL_LONGREAD_WF.out.reads, 'fasta' )
-        NANOQ.out.reads.dump(tag:'NANOQ.out.reads')
+        // Long-read branch: host-removed long reads are quality filtered and
+        // assembled with metaFlye, then dereplicated, so they reach the contig pool
+        // in the same state as short-read assemblies and flow through
+        // CLEANING_CONTIGS (SeqKit -> CheckV) and TAXONOMY identically.
+        DENOVO_LONGREAD_WF( HOSTREMOVAL_LONGREAD_WF.out.reads )
+        DENOVO_LONGREAD_WF.out.repseq_fasta.dump(tag:'DENOVO_LONGREAD_WF.out.repseq_fasta')
 
         // Converge all three modalities at the contig pool: raw contigs + short-read
-        // de novo assembly (dereplicated) + long-read reads-as-contigs.
+        // de novo assembly (dereplicated) + long-read metaFlye assembly (dereplicated).
         ch_contigs = ch_reads_branched.contigs
             .mix(DENOVO_WF.out.repseq_fasta)
-            .mix(NANOQ.out.reads)
+            .mix(DENOVO_LONGREAD_WF.out.repseq_fasta)
 
         // Reads used for per-contig coverage mapping (BBMAP_MAPPING_CONTIGS joins by meta.id).
         // Include the long reads so long-read contigs get coverage; BBMAP_MAPPING_CONTIGS
