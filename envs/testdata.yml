@@ -1,0 +1,9 @@
+name: testdata
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - badread=0.4.1
+  - bbmap=38.96
+  - seqkit=2.2.0
