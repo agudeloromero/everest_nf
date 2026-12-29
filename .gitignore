@@ -15,3 +15,7 @@ _site
 .lineage/
 .pt/
 lint_report.txt
+
+# nf-test working directory and log
+.nf-test/
+.nf-test.log

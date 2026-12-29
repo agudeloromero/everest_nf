@@ -1,0 +1,7 @@
+name: QC
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - trimmomatic=0.39
