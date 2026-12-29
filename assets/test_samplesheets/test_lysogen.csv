@@ -1,0 +1,2 @@
+sample,type,short_read_1,short_read_2,contig,long_read,long_read_platform
+LR_LYSOGEN,DNA,,,,https://raw.githubusercontent.com/agudeloromero/everest_nf-test-datasets/main/lysogen/LYSOGEN_lr.fastq.gz,OXFORD_NANOPORE
