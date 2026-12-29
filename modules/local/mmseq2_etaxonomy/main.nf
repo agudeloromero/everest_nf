@@ -23,7 +23,7 @@ process MMSEQ2_ETAXONOMY {
     tuple val(meta), path("*tophit_aln")         , emit: tophit_aln
     tuple val(meta), path("*tophit_aln.txt")     , emit: tophit_aln_txt
     tuple val(meta), path("*tophit_report")      , emit: tophit_report
-    tuple val("${task.process}"), val('mmseqs'), eval('mmseqs version'), emit: versions_mmseqs, topic: versions
+    tuple val("${task.process}"), val('mmseqs'), eval('mmseqs version | sed "s/^/v/"'), emit: versions_mmseqs, topic: versions
 
     script:
 

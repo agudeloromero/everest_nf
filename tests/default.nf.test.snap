@@ -46,7 +46,7 @@
                     "minimap2": "2.24-r1122"
                 },
                 "MMSEQ2_ELINCLUST": {
-                    "mmseqs": 1.47E285
+                    "mmseqs": "v14.7e284"
                 },
                 "NANOPLOT_FILTERED": {
                     "nanoplot": "1.46.1"
@@ -430,7 +430,7 @@
                 "vRhyme_bin_9.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
             ]
         ],
-        "timestamp": "2026-12-29T12:23:56.752799083",
+        "timestamp": "2026-12-29T20:15:04.643285726",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.8"

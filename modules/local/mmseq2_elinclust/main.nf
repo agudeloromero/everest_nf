@@ -18,7 +18,7 @@ process MMSEQ2_ELINCLUST {
     tuple val(meta), path("*_rep_seq.fasta")                                                        , emit: rep_seq
     tuple val(meta), path("*_all_seqs.fasta"), path("*_cluster.tsv"), path("*_rep_seq.fasta")       , emit: all
     tuple val(meta), path('*.log')                                                                  , emit: log
-    tuple val("${task.process}"), val('mmseqs'), eval('mmseqs version'), emit: versions_mmseqs, topic: versions
+    tuple val("${task.process}"), val('mmseqs'), eval('mmseqs version | sed "s/^/v/"'), emit: versions_mmseqs, topic: versions
 
     script:
     def args = task.ext.args ?: " --min-seq-id 0.98 --kmer-per-seq-scale 0.3 --sort-results 1 --alignment-mode 3 --cov-mode 1"
