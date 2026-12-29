@@ -10,3 +10,10 @@ multiqc/multiqc_plots/{svg,pdf,png}/*.{svg,pdf,png}
 multiqc/multiqc_report.html
 fastqc/*_fastqc.{html,zip}
 pipeline_info/*.{html,json,txt,yml}
+# Under -stub these are zero-byte files with a .gz extension, which is not valid gzip.
+# nf-test cannot decompress them to hash their contents, so it falls back to serialising
+# the File object - which embeds absolute paths and breaks the snapshot on any other
+# machine. Excluded from content checking; their presence is still asserted by the
+# stable_path list. The proper fix is for those stub blocks to emit valid gzip.
+misc/*/*.fastq.gz
+samtools/*.fastq.gz
