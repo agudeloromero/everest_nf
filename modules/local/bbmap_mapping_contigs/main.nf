@@ -47,7 +47,7 @@ process BBMAP_MAPPING_CONTIGS {
         out=${prefix}_contig.sam \\
         rpkm=${prefix}_contig_rpkm.txt \\
         covstats=${prefix}_contig_covstats.txt \\
-    2> ${prefix}.bbmap_mapping_contigs.out
+    2> ${prefix}.bbmap_mapping_contigs.out || { rc=\$?; tail -20 ${prefix}.bbmap_mapping_contigs.out >&2; exit \$rc; }
     """
 
 

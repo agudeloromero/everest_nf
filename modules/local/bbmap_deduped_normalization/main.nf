@@ -41,7 +41,7 @@ process BBMAP_DUDUPED_NORMALIZATION {
           tmpdir=tmp \\
           $input\\
           $output \\
-          2> ${prefix}.bbmap_duduped_normalization.log
+          2> ${prefix}.bbmap_duduped_normalization.log || { rc=\$?; tail -20 ${prefix}.bbmap_duduped_normalization.log >&2; exit \$rc; }
         """
 
         stub:

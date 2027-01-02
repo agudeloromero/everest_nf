@@ -38,7 +38,7 @@ process VIRSORTER_DETECT {
         -i ${filtered_fasta} \\
         -w ${meta.id} \\
         --db-dir ${virsorter_db} \\
-        2> ${prefix}_virsorter_detect.log
+        2> ${prefix}_virsorter_detect.log || { rc=\$?; tail -20 ${prefix}_virsorter_detect.log >&2; exit \$rc; }
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

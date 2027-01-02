@@ -39,14 +39,14 @@ process BBMAP_DEDUPE {
         ${args} \\
         ${input} \\
         out=dedup_unsorted.fastq.gz  \\
-    2> ${prefix}.bbmap_dedupe.out
+    2> ${prefix}.bbmap_dedupe.out || { rc=\$?; tail -20 ${prefix}.bbmap_dedupe.out >&2; exit \$rc; }
 
     sortbyname.sh \\
         -Xmx${task.memory.toMega()}m \\
         name=f sequence=t ${sort_pairs} \\
         in=dedup_unsorted.fastq.gz \\
         out=${output} \\
-    2>> ${prefix}.bbmap_dedupe.out
+    2>> ${prefix}.bbmap_dedupe.out || { rc=\$?; tail -20 ${prefix}.bbmap_dedupe.out >&2; exit \$rc; }
 
     rm dedup_unsorted.fastq.gz
     """

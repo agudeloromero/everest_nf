@@ -38,7 +38,7 @@ process BBMAP_PHIX {
           ref=artifacts,phix \\
           stats=${prefix}.stats_phix.txt \\
           $args2 \\
-          2> ${prefix}.bbmap_phix.log
+          2> ${prefix}.bbmap_phix.log || { rc=\$?; tail -20 ${prefix}.bbmap_phix.log >&2; exit \$rc; }
         """
 
 
