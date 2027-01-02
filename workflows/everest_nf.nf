@@ -18,6 +18,7 @@ include { BBMAP_PROCESS          } from '../modules/local/bbmap_process/main'
 include { MERGE_SUMMARY_BBMAP    } from '../modules/local/merge_summary_bbmap/main'
 include { UPDATE_TAXONOMIC_RANK_MANUAL } from '../modules/local/update_taxonomic_rank_manual/main'
 include { EVEREST_COMBINE_SUMMARIES } from '../modules/local/everest_combine_summaries/main'
+include { TAXONOMY_CONSENSUS      } from '../modules/local/taxonomy_consensus/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -148,6 +149,12 @@ workflow EVEREST_NF {
 
         EVEREST_COMBINE_SUMMARIES(
             UPDATE_TAXONOMIC_RANK_MANUAL.out.taxrank_files.collect()
+        )
+
+        TAXONOMY_CONSENSUS(
+            EVEREST_COMBINE_SUMMARIES.out.nt_summary,
+            EVEREST_COMBINE_SUMMARIES.out.aa_summary,
+            CLEANING_CONTIGS_WF.out.detections.map { entry -> entry[1] }.collect().ifEmpty([])
         )
 
 

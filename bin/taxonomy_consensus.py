@@ -5,7 +5,10 @@ Tracks
 ------
 nt       MMseqs2 nucleotide : EVEREST_nt_summary.txt, column `lca_taxlineage`
 aa       MMseqs2 amino acid : EVEREST_aa_summary.txt, column `lca_taxlineage`
-genomad  geNomad            : <sample>_virus_summary.tsv, column `taxonomy`
+genomad  geNomad            : <sample>_detections.tsv, column `gn_taxonomy`
+                              (MERGE_DETECTIONS already carries geNomad's
+                              taxonomy per contig, so the raw virus summary
+                              is not needed)
 
 Consensus rule: compatibility, not depth-wins
 ---------------------------------------------
@@ -31,10 +34,9 @@ Normalisation applied before any comparison
 Keys
 ----
 Rows are keyed on (sample, contig). The MMseqs2 summaries carry `sample` and
-`lca_query`. geNomad's file does not carry a sample, so it is taken from the
-file name: <sample>_renamed_virus_summary.tsv or <sample>_virus_summary.tsv.
-geNomad provirus suffixes (`|provirus_x_y`) and VirSorter2 suffixes (`||...`)
-are stripped from contig IDs, matching what the merge step already does.
+`lca_query`; the detections table carries `sample` and `contig_id`, both
+already canonical. geNomad provirus suffixes (`|provirus_x_y`) and VirSorter2
+suffixes (`||...`) are stripped anyway, matching what the merge step does.
 
 The join is a full outer join: a contig seen by any track appears, with blank
 cells for tracks that did not call it. The nt and aa tracks are known not to
@@ -107,27 +109,25 @@ def read_mmseqs(path, key_col="lca_query", tax_col="lca_taxlineage"):
     return table
 
 
-def sample_from_filename(path):
-    name = os.path.basename(path)
-    for suffix in ("_renamed_virus_summary.tsv", "_virus_summary.tsv"):
-        if name.endswith(suffix):
-            return name[: -len(suffix)]
-    sys.exit("%s: cannot infer the sample name from this file name" % path)
+def read_detections(paths):
+    """Read MERGE_DETECTIONS tables into {(sample, contig): lineage}.
 
-
-def read_genomad(paths):
-    """Read geNomad virus summaries into {(sample, contig): lineage}."""
+    Column `gn_taxonomy` is geNomad's call, already joined to the canonical
+    contig ID by the merge step. A contig geNomad did not call has an empty
+    or NA value, which normalises to ()."""
     table = {}
     for path in paths or []:
-        sample = sample_from_filename(path)
         with open(path, newline="", encoding="utf-8") as fh:
             reader = csv.DictReader(fh, delimiter="\t")
-            for col in ("seq_name", "taxonomy"):
+            for col in ("sample", "contig_id", "gn_taxonomy"):
                 if col not in (reader.fieldnames or []):
                     sys.exit("%s: missing column %r" % (path, col))
             for row in reader:
-                key = (sample, strip_suffix(row["seq_name"]))
-                table[key] = normalise(row["taxonomy"])
+                value = (row["gn_taxonomy"] or "").strip()
+                if value.upper() in ("NA", "NAN", "."):
+                    value = ""
+                key = (row["sample"].strip(), strip_suffix(row["contig_id"]))
+                table[key] = normalise(value)
     return table
 
 
@@ -194,8 +194,8 @@ def main():
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--nt", help="EVEREST_nt_summary.txt")
     p.add_argument("--aa", help="EVEREST_aa_summary.txt")
-    p.add_argument("--genomad", nargs="*", default=[],
-                   help="one or more <sample>_virus_summary.tsv")
+    p.add_argument("--detections", nargs="*", default=[],
+                   help="one or more <sample>_detections.tsv from MERGE_DETECTIONS")
     p.add_argument("-o", "--output", default="EVEREST_taxonomy_consensus.tsv")
     p.add_argument("--selftest", action="store_true",
                    help="run the consensus-rule test cases and exit")
@@ -203,11 +203,11 @@ def main():
 
     if args.selftest:
         sys.exit(selftest())
-    if not (args.nt or args.aa or args.genomad):
-        p.error("give at least one of --nt, --aa, --genomad")
+    if not (args.nt or args.aa or args.detections):
+        p.error("give at least one of --nt, --aa, --detections")
 
     rows = build(read_mmseqs(args.nt), read_mmseqs(args.aa),
-                 read_genomad(args.genomad))
+                 read_detections(args.detections))
     with open(args.output, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS, delimiter="\t",
                            lineterminator="\n")
