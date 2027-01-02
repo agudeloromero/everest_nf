@@ -36,7 +36,7 @@ process TRIMM_UNMERGE {
             ${prefix}_unmapped_cat_unmerge_unpair_R2.fastq.gz \\
             ILLUMINACLIP:${adaptor}:2:30:10 \\
             ${args} \\
-            2> ${prefix}.trimm_unmerge.log
+            2> ${prefix}.trimm_unmerge.log || { rc=\$?; tail -20 ${prefix}.trimm_unmerge.log >&2; exit \$rc; }
             """
 
         stub:

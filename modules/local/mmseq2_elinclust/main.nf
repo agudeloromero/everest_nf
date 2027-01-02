@@ -37,7 +37,7 @@ process MMSEQ2_ELINCLUST {
         ${prefix} \\
         ${prefix}_tmp \\
         ${args} \\
-        2> ${prefix}.mmseqs_linclust.log
+        2> ${prefix}.mmseqs_linclust.log || { rc=\$?; tail -20 ${prefix}.mmseqs_linclust.log >&2; exit \$rc; }
 
     # Remove the mmseqs scratch dir: it is not a declared output, and a leftover
     # sub-directory in the task workdir makes the nf-nomad-s5cmd recursive

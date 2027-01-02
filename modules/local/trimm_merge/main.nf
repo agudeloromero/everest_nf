@@ -34,7 +34,7 @@ process TRIMM_MERGE {
             ${prefix}_unmapped_cat_R1_merge_trimm.fastq.gz \\
             ILLUMINACLIP:${adaptor}:2:30:10 \\
             ${args} \\
-            2> ${prefix}.trimm_merge.log
+            2> ${prefix}.trimm_merge.log || { rc=\$?; tail -20 ${prefix}.trimm_merge.log >&2; exit \$rc; }
             """
 
         stub:

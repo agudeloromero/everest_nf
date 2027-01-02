@@ -33,7 +33,7 @@ process KALLISTO_ALIGN {
                 $input \\
                 -o alignment \\
                 --pseudobam \\
-            2> kallisto_align_${prefix}.log
+            2> kallisto_align_${prefix}.log || { rc=\$?; tail -20 kallisto_align_${prefix}.log >&2; exit \$rc; }
         """
 
         stub:

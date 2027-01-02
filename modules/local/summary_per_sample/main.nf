@@ -25,7 +25,7 @@ process SUMMARY_PER_SAMPLE {
 
         """
             Summary_script.R ${lca_file} ${aln_file} ${baltimore_db} ${prefix}_summary_${mode}.txt \\
-            2> ${prefix}_summary_${mode}.log
+            2> ${prefix}_summary_${mode}.log || { rc=\$?; tail -20 ${prefix}_summary_${mode}.log >&2; exit \$rc; }
         """
 
         stub:

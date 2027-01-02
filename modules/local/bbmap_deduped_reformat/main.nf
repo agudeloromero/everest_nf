@@ -29,7 +29,7 @@ process BBMAP_DEDUPED_REFORMAT {
           in=$cat_deduped_fastqgz \\
           out=${prefix}_unmapped_cat_dedup_R1.fastq.gz \\
           out2=${prefix}_unmapped_cat_dedup_R2.fastq.gz \\
-        2> ${prefix}.bbmap_deduped_reformat.log
+        2> ${prefix}.bbmap_deduped_reformat.log || { rc=\$?; tail -20 ${prefix}.bbmap_deduped_reformat.log >&2; exit \$rc; }
         """
 
         stub:

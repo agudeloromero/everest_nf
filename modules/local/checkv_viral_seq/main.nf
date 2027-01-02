@@ -40,7 +40,7 @@ process CHECKV_VIRAL_SEQ {
         -d ${db} \\
         ${fasta} \\
         ${prefix} \\
-        2> ${prefix}_checkv_viral_seq.log
+        2> ${prefix}_checkv_viral_seq.log || { rc=\$?; tail -20 ${prefix}_checkv_viral_seq.log >&2; exit \$rc; }
 
     sed 's/||.*//' ${prefix}/viruses.fna >  viruses_renamed.fasta
 
